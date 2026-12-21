@@ -1,0 +1,5 @@
+# Keep aligned with deny.toml [advisories] ignore ids that cargo-audit treats as errors.
+# Transitive via elliptic-curve 0.13 / k256 0.13 (casper-types alloy path).
+# Patched crypto-bigint is >=0.7.6 and is not API-compatible with that stack.
+[advisories]
+ignore = ["RUSTSEC-2026-0387"]

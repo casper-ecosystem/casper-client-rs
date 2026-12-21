@@ -17,7 +17,7 @@ CARGO := cargo
 	check doc \
 	format fmt-check lint clippy check-lint \
 	test test-no-default \
-	audit clean ci-check
+	audit deny clean ci-check
 
 help:
 	@echo "casper-client Make targets"
@@ -36,6 +36,7 @@ help:
 	@echo "  test          cargo test"
 	@echo "  test-no-default  cargo test --no-default-features"
 	@echo "  audit         cargo audit"
+	@echo "  deny          cargo deny check"
 	@echo "  ci-check      fmt-check + clippy + doc + test + build + build-wasm"
 	@echo "  clean         cargo clean"
 
@@ -80,8 +81,11 @@ test-no-default:
 audit:
 	$(CARGO) audit
 
+deny:
+	$(CARGO) deny check
+
 clean:
 	$(CARGO) clean
 
-# Mirrors ci-casper-client-rs.yml (audit left optional; needs cargo-audit installed).
+# Mirrors ci-casper-client-rs.yml (audit/deny left optional; need cargo-audit / cargo-deny).
 ci-check: fmt-check clippy doc test test-no-default build build-wasm
