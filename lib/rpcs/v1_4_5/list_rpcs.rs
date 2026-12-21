@@ -1,4 +1,6 @@
-use schemars::{schema::Schema, Map};
+use std::collections::BTreeMap;
+
+use schemars::Schema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -117,7 +119,7 @@ pub struct Method {
 #[derive(Clone, PartialEq, Serialize, Deserialize, Debug)]
 pub struct Components {
     /// The map of component schemas.
-    pub schemas: Map<String, Schema>,
+    pub schemas: BTreeMap<String, Schema>,
 }
 
 /// The main schema for the casper node's RPC server, compliant with

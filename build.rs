@@ -30,6 +30,6 @@ fn get_git_commit_hash() -> Result<String, io::Error> {
         Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
     } else {
         // Return an error if the command failed
-        Err(io::Error::new(io::ErrorKind::Other, "Git command failed"))
+        Err(io::Error::other("Git command failed"))
     }
 }

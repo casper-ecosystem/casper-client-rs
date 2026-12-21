@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 use std::str::FromStr;
 
-use rand::Rng;
+use rand::RngExt;
 
 #[cfg(feature = "std-fs-io")]
 use casper_types::SecretKey;
@@ -27,7 +27,7 @@ use crate::{
 
 pub(super) fn rpc_id(maybe_rpc_id: &str) -> JsonRpcId {
     if maybe_rpc_id.is_empty() {
-        JsonRpcId::from(rand::thread_rng().gen::<i64>())
+        JsonRpcId::from(rand::rng().random::<i64>())
     } else if let Ok(i64_id) = maybe_rpc_id.parse::<i64>() {
         JsonRpcId::from(i64_id)
     } else {
@@ -44,7 +44,7 @@ pub(super) fn verbosity(verbosity_level: u64) -> Verbosity {
 }
 
 #[cfg(feature = "std-fs-io")]
-pub(super) fn output_kind(maybe_output_path: &str, force: bool) -> OutputKind {
+pub(super) fn output_kind(maybe_output_path: &str, force: bool) -> OutputKind<'_> {
     if maybe_output_path.is_empty() {
         OutputKind::Stdout
     } else {
@@ -1287,7 +1287,7 @@ mod tests {
         /// are not.
         ///
         /// For example, a sample invocation with one test:
-        /// ```
+        /// ```ignore
         /// impl_test_matrix![
         ///     type: SessionStrParams,
         ///     context: "parse_session_info",
@@ -1303,7 +1303,7 @@ mod tests {
         /// ```
         /// This generates the following test module (with the fn name passed), with one test per
         /// line in `session_str_params[]`:
-        /// ```
+        /// ```ignore
         /// #[cfg(test)]
         /// mod session_str_params {
         ///     use super::*;

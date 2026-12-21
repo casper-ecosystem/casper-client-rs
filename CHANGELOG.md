@@ -9,6 +9,27 @@ All notable changes to this project will be documented in this file.  The format
 [comment]: <> (Fixed:      any bug fixes)
 [comment]: <> (Security:   in case of vulnerabilities)
 
+## Unreleased
+
+### Changed
+
+* Bump `casper-types` to 8.0.0 (patched from `casper-node` `dev`) for EVM-related types.
+* Pin `alloy-tx-macros` to 1.0.41 so it matches `alloy-consensus` 1.0.41 from `casper-types` (newer macros emit `TransactionEnvelope::tx_type`, which that trait does not declare).
+* Keep `uint` at 0.9.x to match `casper-types` (avoids dual `FromDecStrErr` types when parsing bigints).
+* Update for `schemars` 1 (`Schema` re-export; `BTreeMap` instead of `schemars::Map`).
+* Update for `rand` 0.10 (`rng()`, `distr::Alphanumeric`, `RngExt::random`).
+* Support `TransferTarget::EvmAddress` in transfer runtime args.
+* Handle `InitiatorAddr::account_hash()` returning `Option` (EOA has no Casper account hash) in withdraw-bid auction checks.
+* Cover `InitiatorAddr::Eoa` in deploy builder (unreachable for classic deploys, same as `AccountHash`).
+* Skip withdraw-bid auction amount checks for `Transaction::Evm`.
+* `list-deploys` ignores `TransactionHash::Evm` (same as V1 hashes).
+* Quiet dead-code warnings on superseded historical RPC schema types (kept for version modules).
+* Drop unused chainspec TOML structs from `put-transaction` (live parse path remains in deploy CLI).
+* Fix `rand`/`OutputKind` lifetime elision and handle `RuntimeArgs::insert_cl_value` `Result`.
+* Allow `clippy::result_large_err` on the binary (same as the library; `CliError` stays unboxed).
+* Prefer `io::Error::other` in `build.rs`.
+* Add a root `Makefile` with build, lint, test, doc, wasm, and `ci-check` targets.
+
 ## 5.0.0
 
 ### Modified

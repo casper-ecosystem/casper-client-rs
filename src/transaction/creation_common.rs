@@ -1664,7 +1664,7 @@ pub(super) mod add_bid {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let public_key_str = public_key::get(matches)?;
         let public_key = public_key::parse_public_key(&public_key_str)?;
 
@@ -1734,7 +1734,7 @@ pub(super) mod activate_bid {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let validator_str = validator::get(matches);
         let validator = public_key::parse_public_key(validator_str)?;
 
@@ -1778,7 +1778,7 @@ pub(super) mod withdraw_bid_all {
     pub fn run(
         matches: &ArgMatches,
         amount: U512,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let public_key_str = public_key::get(matches)?;
         let public_key = public_key::parse_public_key(&public_key_str)?;
 
@@ -1819,7 +1819,7 @@ pub(super) mod withdraw_bid {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let public_key_str = public_key::get(matches)?;
         let public_key = public_key::parse_public_key(&public_key_str)?;
 
@@ -1864,7 +1864,7 @@ pub(super) mod delegate {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let delegator_str = delegator::get(matches);
         let delegator = public_key::parse_public_key(delegator_str)?;
 
@@ -1917,7 +1917,7 @@ pub(super) mod undelegate {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let delegator_str = delegator::get(matches);
         let delegator = public_key::parse_public_key(delegator_str)?;
 
@@ -1968,7 +1968,7 @@ pub(super) mod redelegate {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let delegator_str = delegator::get(matches);
         let delegator = public_key::parse_public_key(delegator_str)?;
 
@@ -2024,7 +2024,7 @@ pub(super) mod change_bid_public_key {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let public_key_str = public_key::get(matches)?;
         let public_key = public_key::parse_public_key(&public_key_str)?;
 
@@ -2072,7 +2072,7 @@ pub(super) mod add_reservations {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let reservations_str = reservations::get(matches);
         let reservations = reservations::parse_reservations(reservations_str)?;
 
@@ -2112,7 +2112,7 @@ pub(super) mod cancel_reservations {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let validator_str = validator::get(matches);
         let validator = public_key::parse_public_key(validator_str)?;
 
@@ -2160,7 +2160,7 @@ pub(super) mod invocable_entity {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         show_simple_arg_examples_and_exit_if_required(matches);
         show_json_args_examples_and_exit_if_required(matches);
 
@@ -2219,7 +2219,7 @@ pub(super) mod invocable_entity_alias {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         show_simple_arg_examples_and_exit_if_required(matches);
         show_json_args_examples_and_exit_if_required(matches);
 
@@ -2270,7 +2270,7 @@ pub(super) mod package {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         show_simple_arg_examples_and_exit_if_required(matches);
         show_json_args_examples_and_exit_if_required(matches);
 
@@ -2337,7 +2337,7 @@ pub(super) mod package_alias {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         show_simple_arg_examples_and_exit_if_required(matches);
         show_json_args_examples_and_exit_if_required(matches);
 
@@ -2398,7 +2398,7 @@ pub(super) mod session {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         show_simple_arg_examples_and_exit_if_required(matches);
         show_json_args_examples_and_exit_if_required(matches);
 
@@ -2464,7 +2464,7 @@ pub(super) mod transfer {
 
     pub fn run(
         matches: &ArgMatches,
-    ) -> Result<(TransactionBuilderParams, TransactionStrParams), CliError> {
+    ) -> Result<(TransactionBuilderParams<'_>, TransactionStrParams<'_>), CliError> {
         let source_str = source::get(matches);
         let maybe_source = if let Some(source) = source_str {
             Some(parse::uref(source)?)
@@ -2605,7 +2605,7 @@ pub(super) mod transfer_id {
 pub(super) fn build_transaction_str_params(
     matches: &ArgMatches,
     obtain_session_args: bool,
-) -> TransactionStrParams {
+) -> TransactionStrParams<'_> {
     let secret_key = common::secret_key::get(matches).unwrap_or_default();
     let timestamp = timestamp::get(matches);
     let ttl = ttl::get(matches);

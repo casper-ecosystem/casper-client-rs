@@ -23,6 +23,7 @@ impl GetDeployParams {
 }
 
 /// The `result` field of a successful JSON-RPC response to an `info_get_deploy` request.
+#[allow(dead_code)]
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct GetDeployResult {

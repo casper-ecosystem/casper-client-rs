@@ -349,7 +349,7 @@ pub fn insert_arg(arg: &str, runtime_args: &mut RuntimeArgs) -> Result<(), CliEr
     let (simple_type, optional_status, trimmed_value) =
         get_simple_type_and_optional_status(initial_type, value)?;
     let cl_value = parts_to_cl_value(&simple_type, optional_status, &trimmed_value)?;
-    runtime_args.insert_cl_value(name, cl_value);
+    runtime_args.insert_cl_value(name, cl_value)?;
     Ok(())
 }
 

@@ -4,7 +4,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use rand::{self, distributions::Alphanumeric, Rng};
+use rand::{distr::Alphanumeric, RngExt};
 
 use crate::Error;
 
@@ -29,12 +29,12 @@ pub enum OutputKind<'a> {
 impl<'a> OutputKind<'a> {
     /// Returns a new `OutputKind::File`.
     pub fn file(path: &'a Path, overwrite_if_exists: bool) -> Self {
-        let collision_resistant_string = rand::thread_rng()
+        let collision_resistant_string = rand::rng()
             .sample_iter(&Alphanumeric)
             .take(5)
             .map(char::from)
             .collect::<String>();
-        let extension = format!(".{}.tmp", &collision_resistant_string);
+        let extension = format!(".{}.tmp", collision_resistant_string);
         let tmp_path = path.with_extension(extension);
         OutputKind::File {
             path,

@@ -1,12 +1,7 @@
 use async_trait::async_trait;
 use clap::{ArgMatches, Command};
-use serde::{Deserialize, Serialize};
 
 use casper_client::cli::CliError;
-use casper_types::{
-    ActivationPoint, CoreConfig, HighwayConfig, ProtocolVersion, StorageCosts, SystemConfig,
-    TransactionConfig, VacancyConfig, WasmConfig,
-};
 
 use super::creation_common::{
     activate_bid, add_bid, add_reservations, cancel_reservations, change_bid_public_key, delegate,
@@ -15,39 +10,6 @@ use super::creation_common::{
 };
 
 use crate::{command::ClientCommand, common, Success};
-
-#[derive(PartialEq, Eq, Serialize, Deserialize, Debug)]
-// Disallow unknown fields to ensure config files and command-line overrides contain valid keys.
-#[serde(deny_unknown_fields)]
-struct TomlNetwork {
-    name: String,
-    maximum_net_message_size: u32,
-}
-
-#[derive(PartialEq, Eq, Serialize, Deserialize, Debug)]
-// Disallow unknown fields to ensure config files and command-line overrides contain valid keys.
-#[serde(deny_unknown_fields)]
-struct TomlProtocol {
-    version: ProtocolVersion,
-    hard_reset: bool,
-    activation_point: ActivationPoint,
-}
-
-/// A chainspec configuration as laid out in the TOML-encoded configuration file.
-#[derive(PartialEq, Eq, Serialize, Deserialize, Debug)]
-// Disallow unknown fields to ensure config files and command-line overrides contain valid keys.
-#[serde(deny_unknown_fields)]
-pub(super) struct TomlChainspec {
-    protocol: TomlProtocol,
-    network: TomlNetwork,
-    core: CoreConfig,
-    transactions: TransactionConfig,
-    highway: HighwayConfig,
-    wasm: WasmConfig,
-    system_costs: SystemConfig,
-    vacancy: VacancyConfig,
-    storage_costs: StorageCosts,
-}
 
 pub struct PutTransaction;
 const ALIAS: &str = "put-txn";
