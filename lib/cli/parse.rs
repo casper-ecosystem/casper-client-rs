@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 use std::str::FromStr;
 
-use rand::RngExt;
+use rand::Rng;
 
 #[cfg(feature = "std-fs-io")]
 use casper_types::SecretKey;
@@ -27,7 +27,7 @@ use crate::{
 
 pub(super) fn rpc_id(maybe_rpc_id: &str) -> JsonRpcId {
     if maybe_rpc_id.is_empty() {
-        JsonRpcId::from(rand::rng().random::<i64>())
+        JsonRpcId::from(rand::thread_rng().gen::<i64>())
     } else if let Ok(i64_id) = maybe_rpc_id.parse::<i64>() {
         JsonRpcId::from(i64_id)
     } else {

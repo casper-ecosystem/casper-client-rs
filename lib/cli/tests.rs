@@ -456,7 +456,7 @@ mod transaction {
         TransactionRuntimeParams, TransactionTarget, TransferTarget,
     };
     use once_cell::sync::Lazy;
-    use rand::RngExt;
+    use rand::{thread_rng, Rng};
     use serde_json::json;
     static SAMPLE_TRANSACTION: Lazy<serde_json::Value> = Lazy::new(|| {
         json!({"Version1": {
@@ -1033,9 +1033,9 @@ mod transaction {
 
     #[test]
     fn should_create_add_reservations_transaction() {
-        let mut rng = rand::rng();
+        let mut rng = thread_rng();
 
-        let reservations = (0..rng.random_range(1..10))
+        let reservations = (0..rng.gen_range(1..10))
             .map(|_| {
                 let secret_key = SecretKey::generate_ed25519().unwrap();
                 let validator_public_key = PublicKey::from(&secret_key);
@@ -1044,7 +1044,7 @@ mod transaction {
                 let delegator_kind =
                     DelegatorKind::PublicKey(PublicKey::from(&delegator_secret_key));
 
-                let delegation_rate = rng.random_range(0..50);
+                let delegation_rate = rng.gen_range(0..50);
                 Reservation::new(validator_public_key, delegator_kind, delegation_rate)
             })
             .collect();
@@ -1094,14 +1094,14 @@ mod transaction {
 
     #[test]
     fn should_create_cancel_reservations_transaction() {
-        let mut rng = rand::rng();
+        let mut rng = thread_rng();
 
         let validator_secret_key = SecretKey::generate_ed25519().unwrap();
         let validator = PublicKey::from(&validator_secret_key);
 
         let validator_cl = &CLValue::from_t(&validator).unwrap();
 
-        let delegators = (0..rng.random_range(1..10))
+        let delegators = (0..rng.gen_range(1..10))
             .map(|_| {
                 let secret_key = SecretKey::generate_ed25519().unwrap();
                 DelegatorKind::PublicKey(PublicKey::from(&secret_key))
