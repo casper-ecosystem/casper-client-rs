@@ -47,6 +47,12 @@ jobs:
         with:
           command: audit
 
+      - name: Install cargo-deny
+        run: cargo install --locked cargo-deny --version 0.20.2
+
+      - name: Deny
+        run: cargo deny check
+
       - name: Clippy
         uses: actions-rs/cargo@v1
         with:
