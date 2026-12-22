@@ -11,10 +11,13 @@ use rand::Rng;
 #[cfg(feature = "std-fs-io")]
 use casper_types::SecretKey;
 use casper_types::{
-    account::AccountHash, bytesrepr::Bytes, crypto, AsymmetricType, BlockHash, DeployHash, Digest,
-    EntityAddr, ExecutableDeployItem, HashAddr, Key, NamedArg, PricingMode, PublicKey, RuntimeArgs,
-    TimeDiff, Timestamp, TransactionArgs, TransactionHash, TransactionV1Hash, TransferTarget,
-    UIntParseError, URef, U512,
+    account::AccountHash,
+    bytesrepr::Bytes,
+    crypto,
+    evm::{Address as EvmAddress, ADDRESS_LENGTH as EVM_ADDRESS_LENGTH},
+    AsymmetricType, BlockHash, DeployHash, Digest, EntityAddr, ExecutableDeployItem, HashAddr, Key,
+    NamedArg, PricingMode, PublicKey, RuntimeArgs, TimeDiff, Timestamp, TransactionArgs,
+    TransactionHash, TransactionV1Hash, TransferTarget, UIntParseError, URef, U512,
 };
 
 use super::{simple_args, CliError, PaymentStrParams, SessionStrParams};
@@ -44,7 +47,7 @@ pub(super) fn verbosity(verbosity_level: u64) -> Verbosity {
 }
 
 #[cfg(feature = "std-fs-io")]
-pub(super) fn output_kind(maybe_output_path: &str, force: bool) -> OutputKind {
+pub(super) fn output_kind(maybe_output_path: &str, force: bool) -> OutputKind<'_> {
     if maybe_output_path.is_empty() {
         OutputKind::Stdout
     } else {
@@ -507,7 +510,19 @@ pub fn transfer_target(target_str: &str) -> Result<TransferTarget, CliError> {
     if let Ok(uref) = URef::from_formatted_str(target_str) {
         return Ok(TransferTarget::URef(uref));
     }
+    if let Some(address) = evm_address(target_str) {
+        return Ok(TransferTarget::EvmAddress(address));
+    }
     Err(CliError::FailedToParseTransferTarget)
+}
+
+fn evm_address(target_str: &str) -> Option<EvmAddress> {
+    let hex = target_str
+        .strip_prefix("0x")
+        .or_else(|| target_str.strip_prefix("0X"))?;
+    let bytes = base16::decode(hex).ok()?;
+    let bytes: [u8; EVM_ADDRESS_LENGTH] = bytes.try_into().ok()?;
+    Some(EvmAddress::new(bytes))
 }
 
 /// Parses a URef from a formatted string for the purposes of creating transactions.
@@ -1287,7 +1302,7 @@ mod tests {
         /// are not.
         ///
         /// For example, a sample invocation with one test:
-        /// ```
+        /// ```ignore
         /// impl_test_matrix![
         ///     type: SessionStrParams,
         ///     context: "parse_session_info",
@@ -1303,7 +1318,7 @@ mod tests {
         /// ```
         /// This generates the following test module (with the fn name passed), with one test per
         /// line in `session_str_params[]`:
-        /// ```
+        /// ```ignore
         /// #[cfg(test)]
         /// mod session_str_params {
         ///     use super::*;
@@ -2019,6 +2034,28 @@ mod tests {
                     ..
                 })
             ));
+        }
+    }
+
+    mod transfer_target {
+        use super::*;
+
+        #[test]
+        fn should_parse_0x_prefixed_evm_address() {
+            let parsed = transfer_target("0x00112233445566778899aabbccddeeff00112233").unwrap();
+            assert_eq!(
+                parsed,
+                TransferTarget::EvmAddress(EvmAddress::new([
+                    0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc,
+                    0xdd, 0xee, 0xff, 0x00, 0x11, 0x22, 0x33,
+                ]))
+            );
+        }
+
+        #[test]
+        fn should_fail_to_parse_unprefixed_evm_address() {
+            let parsed = transfer_target("00112233445566778899aabbccddeeff00112233");
+            assert!(matches!(parsed, Err(CliError::FailedToParseTransferTarget)));
         }
     }
 }

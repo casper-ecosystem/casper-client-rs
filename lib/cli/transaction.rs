@@ -171,7 +171,7 @@ pub async fn put_transaction(
         .map_err(CliError::from)
 }
 ///
-/// Reads a previously-saved [`TransactionV1`] from a file and sends it to the network for execution.
+/// Reads a previously-saved [`Transaction`] from a file and sends it to the network for execution.
 ///
 /// `rpc_id_str` is the RPC ID to use for this request. node_address is the address of the node to send the request to.
 /// verbosity_level is the level of verbosity to use when outputting the response.
@@ -192,7 +192,7 @@ pub async fn send_transaction_file(
 }
 
 ///
-/// Reads a previously-saved [`TransactionV1`] from a file and sends it to the network for execution.
+/// Reads a previously-saved [`Transaction`] from a file and sends it to the network for execution.
 ///
 /// `rpc_id_str` is the RPC ID to use for this request. node_address is the address of the node to send the request to.
 /// verbosity_level is the level of verbosity to use when outputting the response.
@@ -212,7 +212,7 @@ pub async fn speculative_send_transaction_file(
         .map_err(CliError::from)
 }
 
-/// Reads a previously-saved [`TransactionV1`] from a file, cryptographically signs it, and outputs it to a
+/// Reads a previously-saved [`Transaction`] from a file, cryptographically signs it, and outputs it to a
 /// file or stdout.
 ///
 /// `maybe_output_path` specifies the output file path, or if empty, will print it to `stdout`.  If
@@ -475,17 +475,17 @@ async fn check_auction_state_for_withdraw(
     min_bid_override: bool,
     transaction: &Transaction,
 ) -> Result<(), CliError> {
-    let state_root_hash = *get_block("", node_address, 0, "")
-        .await?
-        .result
-        .block_with_signatures
-        .ok_or_else(|| CliError::FailedToGetStateRootHash)?
-        .block
-        .state_root_hash();
-    let encoded_hash = base16::encode_lower(&state_root_hash);
     match transaction {
-        Transaction::Deploy(_) => return Ok(()),
+        Transaction::Deploy(_) | Transaction::Evm(_) => return Ok(()),
         Transaction::V1(transaction_v1) => {
+            let state_root_hash = *get_block("", node_address, 0, "")
+                .await?
+                .result
+                .block_with_signatures
+                .ok_or_else(|| CliError::FailedToGetStateRootHash)?
+                .block
+                .state_root_hash();
+            let encoded_hash = base16::encode_lower(&state_root_hash);
             let entry_point = transaction_v1
                 .deserialize_field::<TransactionEntryPoint>(2)
                 .map_err(|err| {
@@ -520,8 +520,14 @@ async fn check_auction_state_for_withdraw(
                         match id {
                             TransactionInvocationTarget::ByHash(hash) => hash == auction_hash_addr,
                             TransactionInvocationTarget::ByName(name) => {
-                                let base_key =
-                                    Key::Account(transaction_v1.initiator_addr().account_hash());
+                                let account_hash = transaction_v1
+                                    .initiator_addr()
+                                    .account_hash()
+                                    .ok_or_else(|| CliError::InvalidArgument {
+                                    context: "withdraw-bid auction check",
+                                    error: "initiator has no Casper account hash".to_string(),
+                                })?;
+                                let base_key = Key::Account(account_hash);
                                 let account = query_global_state(
                                     "",
                                     node_address,
@@ -569,8 +575,14 @@ async fn check_auction_state_for_withdraw(
                                 package_addr == addr
                             }
                             TransactionInvocationTarget::ByPackageName { name, .. } => {
-                                let base_key =
-                                    Key::Account(transaction_v1.initiator_addr().account_hash());
+                                let account_hash = transaction_v1
+                                    .initiator_addr()
+                                    .account_hash()
+                                    .ok_or_else(|| CliError::InvalidArgument {
+                                    context: "withdraw-bid auction check",
+                                    error: "initiator has no Casper account hash".to_string(),
+                                })?;
+                                let base_key = Key::Account(account_hash);
                                 let account = query_global_state(
                                     "",
                                     node_address,

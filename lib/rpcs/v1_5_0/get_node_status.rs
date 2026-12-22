@@ -8,6 +8,7 @@ use casper_types::{BlockHash, Digest, ProtocolVersion, PublicKey, TimeDiff, Time
 use super::get_peers::PeerEntry;
 
 /// The state of the reactor.
+#[allow(dead_code)]
 #[derive(Copy, Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Serialize, Deserialize, Debug)]
 pub enum ReactorState {
     /// Get all components and reactor state set up on start.
@@ -35,6 +36,7 @@ pub struct AvailableBlockRange {
 }
 
 /// The status of syncing an individual block.
+#[allow(dead_code)]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct BlockSyncStatus {
@@ -47,6 +49,7 @@ pub struct BlockSyncStatus {
 }
 
 /// The status of the block synchronizer.
+#[allow(dead_code)]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct BlockSynchronizerStatus {
@@ -57,6 +60,7 @@ pub struct BlockSynchronizerStatus {
 }
 
 /// The `result` field of a successful JSON-RPC response to a `info_get_status` request.
+#[allow(dead_code)]
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct GetNodeStatusResult {

@@ -493,8 +493,7 @@ impl<'a> TransactionV1Builder<'a> {
 
     /// Sets the runtime args in the transaction.
     ///
-    /// NOTE: this overwrites any existing runtime args.  To append to existing args, use
-    /// [`TransactionV1Builder::with_runtime_arg`].
+    /// NOTE: this overwrites any existing runtime args.
     pub fn with_runtime_args(mut self, args: RuntimeArgs) -> Self {
         self.args = TransactionArgs::Named(args);
         self

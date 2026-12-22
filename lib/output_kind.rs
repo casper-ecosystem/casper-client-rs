@@ -34,7 +34,7 @@ impl<'a> OutputKind<'a> {
             .take(5)
             .map(char::from)
             .collect::<String>();
-        let extension = format!(".{}.tmp", &collision_resistant_string);
+        let extension = format!(".{}.tmp", collision_resistant_string);
         let tmp_path = path.with_extension(extension);
         OutputKind::File {
             path,

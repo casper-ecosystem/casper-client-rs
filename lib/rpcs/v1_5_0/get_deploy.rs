@@ -5,6 +5,7 @@ use casper_types::{BlockHash, Deploy, ProtocolVersion};
 pub(crate) use crate::rpcs::v1_4_5::get_deploy::{GetDeployParams, GET_DEPLOY_METHOD};
 use crate::types::LegacyExecutionResult;
 
+#[allow(dead_code)]
 #[derive(Clone, Copy, Default, Eq, Serialize, Deserialize, Debug, PartialEq)]
 pub struct BlockHashAndHeight {
     /// The hash of the block.
@@ -14,6 +15,7 @@ pub struct BlockHashAndHeight {
 }
 
 /// The `result` field of a successful JSON-RPC response to an `info_get_deploy` request.
+#[allow(dead_code)]
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct GetDeployResult {

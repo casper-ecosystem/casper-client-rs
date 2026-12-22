@@ -7,6 +7,7 @@ use crate::rpcs::common::GlobalStateIdentifier;
 pub(crate) const QUERY_BALANCE_METHOD: &str = "query_balance";
 
 /// Identifier of a purse.
+#[allow(dead_code)]
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(deny_unknown_fields, rename_all = "snake_case")]
 pub enum PurseIdentifier {
@@ -19,6 +20,7 @@ pub enum PurseIdentifier {
 }
 
 /// Params for "query_balance" RPC request.
+#[allow(dead_code)]
 #[derive(Serialize, Deserialize, Debug)]
 pub struct QueryBalanceParams {
     /// The state identifier used for the query.

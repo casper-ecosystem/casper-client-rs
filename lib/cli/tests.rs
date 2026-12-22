@@ -166,7 +166,7 @@ fn should_fail_to_create_large_deploy() {
         PaymentStrParams::with_package_hash(PKG_HASH, VERSION, ENTRYPOINT, args_simple(), "");
     // Create a string arg of 1048576 letter 'a's to ensure the deploy is greater than 1048576
     // bytes.
-    let large_args_simple = format!("name_01:string='{:a<1048576}'", "");
+    let large_args_simple = format!("name_01:string='{}'", "a".repeat(1_048_576));
 
     let session_params = SessionStrParams::with_package_hash(
         PKG_HASH,
@@ -1040,7 +1040,9 @@ mod transaction {
                 let secret_key = SecretKey::generate_ed25519().unwrap();
                 let validator_public_key = PublicKey::from(&secret_key);
 
-                let delegator_kind = rng.gen();
+                let delegator_secret_key = SecretKey::generate_ed25519().unwrap();
+                let delegator_kind =
+                    DelegatorKind::PublicKey(PublicKey::from(&delegator_secret_key));
 
                 let delegation_rate = rng.gen_range(0..50);
                 Reservation::new(validator_public_key, delegator_kind, delegation_rate)
@@ -1529,12 +1531,67 @@ mod transaction {
         );
     }
 
+    #[test]
+    fn should_create_transfer_transaction_to_evm_address() {
+        let transfer_target =
+            parse::transfer_target("0x00112233445566778899aabbccddeeff00112233").unwrap();
+        let target_cl = match transfer_target {
+            TransferTarget::EvmAddress(address) => CLValue::from_t(address).unwrap(),
+            other => panic!("expected EVM transfer target, got {other:?}"),
+        };
+
+        let transaction_string_params = TransactionStrParams {
+            secret_key: "",
+            timestamp: "",
+            ttl: "30min",
+            chain_name: "transfer",
+            initiator_addr: SAMPLE_ACCOUNT.to_string(),
+            session_args_simple: vec![],
+            session_args_json: "",
+            pricing_mode: "fixed",
+            output_path: "",
+            payment_amount: "100",
+            gas_price_tolerance: "10",
+            additional_computation_factor: "1",
+            receipt: SAMPLE_DIGEST,
+            standard_payment: "true",
+            transferred_value: "0",
+            session_entry_point: None,
+            chunked_args: None,
+            min_bid_override: false,
+        };
+
+        let transaction_builder_params = TransactionBuilderParams::Transfer {
+            maybe_source: None,
+            target: transfer_target,
+            amount: Default::default(),
+            maybe_id: None,
+        };
+        let transaction =
+            create_transaction(transaction_builder_params, transaction_string_params, true);
+        assert!(transaction.is_ok(), "{:?}", transaction);
+        let transaction_v1 = unwrap_transaction(transaction);
+        assert_eq!(
+            transaction_v1
+                .deserialize_field::<TransactionArgs>(ARGS_MAP_KEY)
+                .unwrap()
+                .into_named()
+                .unwrap()
+                .get("target")
+                .unwrap(),
+            &target_cl
+        );
+    }
+
     fn unwrap_transaction(
         transaction: Result<casper_types::Transaction, CliError>,
     ) -> casper_types::TransactionV1 {
         match transaction.unwrap() {
             casper_types::Transaction::Deploy(_) => {
                 unreachable!("Expected transaction, got deploy")
+            }
+            casper_types::Transaction::Evm(_) => {
+                unreachable!("Expected transaction, got EVM transaction")
             }
             casper_types::Transaction::V1(transaction_v1) => transaction_v1,
         }
