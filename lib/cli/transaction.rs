@@ -475,17 +475,17 @@ async fn check_auction_state_for_withdraw(
     min_bid_override: bool,
     transaction: &Transaction,
 ) -> Result<(), CliError> {
-    let state_root_hash = *get_block("", node_address, 0, "")
-        .await?
-        .result
-        .block_with_signatures
-        .ok_or_else(|| CliError::FailedToGetStateRootHash)?
-        .block
-        .state_root_hash();
-    let encoded_hash = base16::encode_lower(&state_root_hash);
     match transaction {
         Transaction::Deploy(_) | Transaction::Evm(_) => return Ok(()),
         Transaction::V1(transaction_v1) => {
+            let state_root_hash = *get_block("", node_address, 0, "")
+                .await?
+                .result
+                .block_with_signatures
+                .ok_or_else(|| CliError::FailedToGetStateRootHash)?
+                .block
+                .state_root_hash();
+            let encoded_hash = base16::encode_lower(&state_root_hash);
             let entry_point = transaction_v1
                 .deserialize_field::<TransactionEntryPoint>(2)
                 .map_err(|err| {

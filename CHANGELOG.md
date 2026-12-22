@@ -17,7 +17,7 @@ All notable changes to this project will be documented in this file.  The format
 * Pin `alloy-tx-macros` to 1.0.41 so it matches `alloy-consensus` 1.0.41 from `casper-types` (newer macros emit `TransactionEnvelope::tx_type`, which that trait does not declare).
 * Keep `uint` at 0.9.x to match `casper-types` (avoids dual `FromDecStrErr` types when parsing bigints).
 * Update for `schemars` 1 (`Schema` re-export; `BTreeMap` instead of `schemars::Map`).
-* Support `TransferTarget::EvmAddress` in transfer runtime args.
+* Support `TransferTarget::EvmAddress` in transfer runtime args and CLI transfer targets (`0x` plus 40 hex digits).
 * Handle `InitiatorAddr::account_hash()` returning `Option` (EOA has no Casper account hash) in withdraw-bid auction checks.
 * Cover `InitiatorAddr::Eoa` in deploy builder (unreachable for classic deploys, same as `AccountHash`).
 * Skip withdraw-bid auction amount checks for `Transaction::Evm`.
