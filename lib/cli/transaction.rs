@@ -171,7 +171,7 @@ pub async fn put_transaction(
         .map_err(CliError::from)
 }
 ///
-/// Reads a previously-saved [`TransactionV1`] from a file and sends it to the network for execution.
+/// Reads a previously-saved [`Transaction`] from a file and sends it to the network for execution.
 ///
 /// `rpc_id_str` is the RPC ID to use for this request. node_address is the address of the node to send the request to.
 /// verbosity_level is the level of verbosity to use when outputting the response.
@@ -192,7 +192,7 @@ pub async fn send_transaction_file(
 }
 
 ///
-/// Reads a previously-saved [`TransactionV1`] from a file and sends it to the network for execution.
+/// Reads a previously-saved [`Transaction`] from a file and sends it to the network for execution.
 ///
 /// `rpc_id_str` is the RPC ID to use for this request. node_address is the address of the node to send the request to.
 /// verbosity_level is the level of verbosity to use when outputting the response.
@@ -212,7 +212,7 @@ pub async fn speculative_send_transaction_file(
         .map_err(CliError::from)
 }
 
-/// Reads a previously-saved [`TransactionV1`] from a file, cryptographically signs it, and outputs it to a
+/// Reads a previously-saved [`Transaction`] from a file, cryptographically signs it, and outputs it to a
 /// file or stdout.
 ///
 /// `maybe_output_path` specifies the output file path, or if empty, will print it to `stdout`.  If
